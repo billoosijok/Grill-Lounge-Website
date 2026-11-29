@@ -392,7 +392,7 @@ layout: default
       <img class="avis-logo" alt="Grill Lounge Logo" src="/logo-black.png" />
     </a>
 
-    <!-- Loading: waiting on the public config (Google review URL) -->
+    <!-- Loading: waiting on the public config (review URLs) -->
     <div class="avis-step active" id="avis-step-loading">
       <div class="avis-spinner"></div>
     </div>
@@ -427,7 +427,7 @@ layout: default
       </button>
     </div>
 
-    <!-- Positive rating: redirecting to Google -->
+    <!-- Positive rating: redirecting to public review page -->
     <div class="avis-step" id="avis-step-redirecting">
       <div
         class="avis-stars"
@@ -511,9 +511,10 @@ layout: default
           "x-api-key": "dt_QVQvdN7Gf9nHrUSitreJgqkz4s4BF34i"
       };
       var FALLBACK_GOOGLE_URL = "https://g.page/r/CfOqWTWPG1QYEBM/review";
-      // Ratings at or above this threshold are routed to the public Google
-      // page; anything below is captured privately.
+      // Ratings at or above this threshold are routed to a public review page
+      // (Tripadvisor / Google); anything below is captured privately.
       var POSITIVE_THRESHOLD = 5;
+      var TRIPADVISOR_TRAFFIC_SHARE = 0.7;
 
       var LABELS = {
           errorRequired: {{ t.error_required | jsonify }},
@@ -527,7 +528,22 @@ layout: default
       var STAR_PATH = "M12 2.5l2.9 6.18 6.6.79-4.9 4.6 1.3 6.73L12 17.77l-5.9 3.03 1.3-6.73-4.9-4.6 6.6-.79z";
 
       var googleUrl = FALLBACK_GOOGLE_URL;
+      var tripAdvisorUrl = null;
       var rating = 0;
+
+      function cleanUrl(value) {
+          if (typeof value !== "string") return null;
+          var trimmed = value.trim();
+          return /^https?:\/\//i.test(trimmed) ? trimmed : null;
+      }
+
+      function pickReviewUrl() {
+          var targetGoogle = googleUrl || FALLBACK_GOOGLE_URL;
+          if (tripAdvisorUrl && Math.random() < TRIPADVISOR_TRAFFIC_SHARE) {
+              return tripAdvisorUrl;
+          }
+          return targetGoogle;
+      }
 
       function showStep(name) {
           document.querySelectorAll(".avis-step").forEach(function (el) {
@@ -591,8 +607,9 @@ layout: default
                   redirectStars.appendChild(star);
               }
               showStep("redirecting");
+              var targetUrl = pickReviewUrl();
               setTimeout(function () {
-                  window.location.assign(googleUrl || FALLBACK_GOOGLE_URL);
+                  window.location.assign(targetUrl);
               }, 900);
           } else {
               if (confirmBtn) confirmBtn.style.display = "block";
@@ -619,12 +636,20 @@ layout: default
           });
       }
 
-      // Pre-fetch the Google review link so a positive rating redirects instantly.
+      // Pre-fetch the review links so a positive rating redirects instantly.
       fetch(API_BASE + "/public/config", { headers: API_HEADERS })
           .then(function (res) { return res.ok ? res.json() : null; })
           .then(function (data) {
-              var url = data && data.reviewsConfig && data.reviewsConfig.googleReviewUrl;
-              if (url) googleUrl = url;
+              var topConfig = data && data.reviewsConfig;
+              var nestedConfig = data && data.restaurant && data.restaurant.reviewsConfig;
+              var gUrl =
+                  cleanUrl(topConfig && topConfig.googleReviewUrl) ||
+                  cleanUrl(nestedConfig && nestedConfig.googleReviewUrl);
+              var taUrl =
+                  cleanUrl(topConfig && topConfig.tripAdvisorReviewUrl) ||
+                  cleanUrl(nestedConfig && nestedConfig.tripAdvisorReviewUrl);
+              if (gUrl) googleUrl = gUrl;
+              if (taUrl) tripAdvisorUrl = taUrl;
           })
           .catch(function (err) {
               console.error("Failed to load config, using default redirect:", err);
