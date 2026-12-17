@@ -21,6 +21,8 @@
     
     
 
+    
+
     <link rel="apple-touch-icon" href="/icon.png" />
 
     <!-- Google Consent Mode v2 Default State -->
@@ -74,6 +76,28 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Goudy+Bookletter+1911&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/main.css" />
+    <link rel="stylesheet" href="/assets/css/festive.css" />
+    
+<script>
+  (function () {
+    var events = [{ id: "noel", expires: "2026-12-26T00:00:00+01:00" }, { id: "nouvel-an", expires: "2027-01-02T00:00:00+01:00" }];
+    var active = events.filter(function (e) { return Date.now() < Date.parse(e.expires); })
+                       .map(function (e) { return e.id; });
+    var root = document.documentElement;
+    active.forEach(function (id) { root.classList.add("festive-" + id); });
+
+    // One dismissal per set of events, so the banner returns for the next one.
+    window.festiveBannerKey = "festive-banner-dismissed:" + active.join("+");
+    var dismissed = false;
+    try { dismissed = sessionStorage.getItem(window.festiveBannerKey) === "true"; } catch (e) {}
+    if (active.length && !dismissed) root.classList.add("festive-banner-on");
+    if (active.length > 1) root.classList.add("festive-many");
+  })();
+</script>
+<style>
+  html:not(.festive-noel) [data-festive="noel"], html:not(.festive-nouvel-an) [data-festive="nouvel-an"] { display: none !important; }
+</style>
+
   </head>
   <body>
     <div id="root">
@@ -81,6 +105,33 @@
 
 <div class="home-layout-container animate__animated animate__fadeIn">
     
+
+
+<div class="festive-banner" id="festive-banner">
+    <p class="festive-banner-text festive-banner-text-all">Celebrate Christmas and New Year at Grill Lounge: discover our festive menus.</p>
+    
+    <p class="festive-banner-text festive-banner-text-one" data-festive="noel">Christmas at Grill Lounge: discover our festive menu, December 24 and 25.</p>
+    
+    <p class="festive-banner-text festive-banner-text-one" data-festive="nouvel-an">An exceptional New Year's Eve at Grill Lounge: discover our New Year's menu.</p>
+    
+    <div class="festive-banner-links">
+        
+        <a href="/en/noel/" data-festive="noel">Christmas Menu</a>
+        
+        <a href="/en/nouvel-an/" data-festive="nouvel-an">New Year's Menu</a>
+        
+    </div>
+    <button type="button" class="festive-banner-close" id="festive-banner-close" aria-label="Close the banner">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+</div>
+<script>
+  document.getElementById("festive-banner-close").addEventListener("click", function () {
+    document.documentElement.classList.remove("festive-banner-on");
+    try { sessionStorage.setItem(window.festiveBannerKey, "true"); } catch (e) {}
+  });
+</script>
+
 <header class="site-header">
     <div class="header-left">
         <a href="/en/">
@@ -95,6 +146,13 @@
         <a href="/en/menu/" class="header-link ">
             Menu
         </a>
+        
+        
+        <a href="/en/noel/" data-festive="noel" class="header-link festive-nav-link ">Christmas</a>
+        
+        
+        <a href="/en/nouvel-an/" data-festive="nouvel-an" class="header-link festive-nav-link ">New Year</a>
+        
         
         <a href="/en/contact/" class="header-link ">
             Contact

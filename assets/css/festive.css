@@ -1,0 +1,279 @@
+/* Christmas and New Year: top banner, header links, menu pages, booking notice. */
+
+/* Banner ------------------------------------------------------------------ */
+.festive-banner {
+    display: none;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    padding: 12px 56px;
+    /* Gold dust at both ends only, so the text sits on plain green. */
+    background:
+        linear-gradient(90deg, transparent, #0f3532 22%, #0f3532 78%, transparent),
+        #0f3532 url("/assets/img/fetes/banner-glitter.webp") center top / 900px auto;
+    color: #fff;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    text-align: center;
+}
+
+.festive-banner-on .festive-banner { display: flex; }
+
+.festive-banner-text { margin: 0; line-height: 1.4; }
+.festive-banner-text-all { display: none; }
+.festive-many .festive-banner-text-all { display: block; }
+.festive-many .festive-banner-text-one { display: none; }
+
+.festive-banner-links { display: flex; gap: 10px; }
+
+.festive-banner-links a {
+    padding: 7px 16px;
+    border: 1px solid #e6b54a;
+    border-radius: 30px;
+    background: #e6b54a;
+    color: #0f3532;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--transition-speed), border-color var(--transition-speed);
+}
+
+.festive-banner-links a:hover { background: #fff; border-color: #fff; }
+
+.festive-banner-close {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    display: flex;
+    padding: 12px;
+    border: none;
+    background: none;
+    color: #fff;
+    cursor: pointer;
+}
+
+/* Header links ------------------------------------------------------------ */
+.festive-nav-link { white-space: nowrap; }
+
+.festive-nav-link::after {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-left: 6px;
+    border-radius: 50%;
+    background-color: var(--accent-red);
+    vertical-align: middle;
+}
+
+/* Menu pages -------------------------------------------------------------- */
+.festive-page {
+    position: relative;
+    box-sizing: border-box;
+    overflow: hidden;
+    background-color: var(--fx-bg);
+    color: var(--fx-ink);
+    text-align: center;
+}
+
+.festive-page-noel {
+    --fx-bg: #f8f6f1;
+    --fx-ink: #4f2b13;
+    --fx-muted: #7d5138;
+    --fx-accent: #b23e2c;
+    --fx-button: #b23e2c;
+    --fx-button-ink: #fff;
+    padding: 285px 20px 190px;
+}
+
+.festive-page-nouvel-an {
+    --fx-bg: #0f3532;
+    --fx-ink: #fff;
+    --fx-muted: #d3dcd3;
+    --fx-accent: #e6b54a;
+    --fx-button: #e6b54a;
+    --fx-button-ink: #0f3532;
+    padding: 90px 20px;
+}
+
+/* Christmas: garland closing the page. New Year: gold dust top and bottom. */
+.festive-page-noel::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -20px;
+    height: 170px;
+    background: url("/assets/img/fetes/noel-garland-bottom.webp") center bottom / 700px auto repeat-x;
+}
+
+.festive-page-nouvel-an::before,
+.festive-page-nouvel-an::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 420px;
+    background: url("/assets/img/fetes/nouvel-an-glitter.webp") center top / max(100%, 1000px) auto no-repeat;
+    pointer-events: none;
+}
+
+.festive-page-nouvel-an::after { top: auto; bottom: 0; transform: scaleY(-1); }
+
+.festive-decor img { position: absolute; top: 0; height: auto; pointer-events: none; }
+.festive-garland { left: 50%; width: 700px; max-width: none; transform: translateX(-50%); }
+.festive-ornaments-left { left: max(10px, calc(50% - 620px)); width: 220px; }
+.festive-ornaments-right { right: max(10px, calc(50% - 640px)); width: 265px; }
+.festive-baubles { left: max(0px, calc(50% - 640px)); width: 230px; transform: translateY(-190px); }
+
+.festive-sheet { position: relative; z-index: 1; box-sizing: border-box; max-width: 800px; margin: 0 auto; }
+
+.festive-page-nouvel-an .festive-sheet {
+    padding: 64px 48px;
+    border: 2px solid var(--fx-accent);
+    background-color: rgba(15, 53, 50, 0.82);
+}
+
+.festive-kicker {
+    margin: 0 0 14px;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--fx-accent);
+}
+
+.festive-title {
+    margin: 0;
+    font-size: clamp(2.9rem, 9vw, 5.2rem);
+    font-weight: 400;
+    line-height: 1;
+    color: var(--fx-accent);
+    text-wrap: balance;
+}
+
+.festive-tagline { margin: 16px 0 0; font-size: 1.7rem; font-style: italic; }
+
+.festive-subtitle {
+    max-width: 480px;
+    margin: 20px auto 30px;
+    font-size: 1.2rem;
+    line-height: 1.55;
+    color: var(--fx-muted);
+}
+
+.festive-button {
+    display: inline-block;
+    padding: 14px 32px;
+    border-radius: 30px;
+    background-color: var(--fx-button);
+    color: var(--fx-button-ink);
+    font-size: 1.15rem;
+    font-weight: bold;
+    text-decoration: none;
+    transition: opacity var(--transition-speed);
+}
+
+.festive-button:hover { opacity: 0.85; }
+
+.festive-button:focus-visible,
+.festive-banner a:focus-visible,
+.festive-banner button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.festive-course { margin-top: 72px; }
+
+.festive-course-title {
+    margin: 0 0 32px;
+    font-size: 2.3rem;
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--fx-accent);
+}
+
+.festive-dishes { display: grid; gap: 26px; margin: 0; padding: 0; list-style: none; }
+.festive-dish-name { margin: 0; font-size: 1.45rem; font-weight: 400; line-height: 1.3; }
+
+.festive-dish-desc {
+    max-width: 520px;
+    margin: 4px auto 0;
+    font-family: 'Outfit', sans-serif;
+    line-height: 1.5;
+    color: var(--fx-muted);
+    text-wrap: balance;
+}
+
+.festive-prices { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.festive-price { padding: 28px 18px; border: 1px solid var(--fx-accent); }
+.festive-price p { margin: 0; }
+.festive-price-amount { font-size: 3rem; line-height: 1.1; color: var(--fx-accent); white-space: nowrap; }
+.festive-price-amount span { font-family: 'Outfit', sans-serif; font-size: 1rem; color: var(--fx-muted); }
+.festive-price .festive-price-title { margin: 12px 0 6px; font-size: 1.35rem; }
+.festive-price-detail { font-family: 'Outfit', sans-serif; line-height: 1.45; color: var(--fx-muted); }
+
+.festive-closing { margin-top: 64px; font-size: 1.35rem; line-height: 1.5; }
+.festive-closing > p { margin: 0 0 26px; }
+.festive-closing > .festive-phone { margin: 22px 0 0; font-size: 1.05rem; color: var(--fx-muted); }
+.festive-phone a { color: var(--fx-accent); font-weight: bold; text-decoration: none; white-space: nowrap; }
+
+/* Booking form ------------------------------------------------------------ */
+.booking-festive { padding: 16px 20px; border-radius: 8px; }
+.booking-festive-noel { background: #f8f6f1; border: 1px solid #b23e2c; color: #4f2b13; --fx-accent: #b23e2c; }
+.booking-festive-nouvel-an { background: #0f3532; border: 1px solid #0f3532; color: #fff; --fx-accent: #e6b54a; }
+
+.booking-festive-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.booking-festive-title { margin: 0; font-size: 1.45em; color: var(--fx-accent); }
+.booking-festive a { color: inherit; font-weight: bold; text-underline-offset: 3px; }
+.booking-festive-text { margin: 4px 0 10px; }
+.booking-festive ul { margin: 0; padding: 0; list-style: none; }
+.booking-festive li { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; }
+.booking-festive[hidden], .booking-festive li[hidden] { display: none; }
+.booking-festive li strong { white-space: nowrap; }
+
+.booking-seating-notice {
+    margin: 16px 0 0;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background-color: rgba(25, 67, 70, 0.08);
+    color: var(--accent-green);
+    line-height: 1.45;
+}
+
+.booking-seating-notice:empty { display: none; }
+
+/* Smaller screens --------------------------------------------------------- */
+@media (max-width: 1100px) and (min-width: 901px) {
+    .site-header { padding-left: 24px; padding-right: 24px; }
+    .header-center { gap: 18px; }
+    .header-right { gap: 12px; }
+    .desktop-phone { display: none; }
+    .desktop-cta { white-space: nowrap; }
+}
+
+@media (max-width: 1000px) {
+    .festive-ornaments-left { left: 0; width: 130px; }
+    .festive-ornaments-right { right: 0; width: 150px; }
+    .festive-baubles { left: -50px; width: 150px; transform: translateY(-120px); }
+}
+
+@media (max-width: 600px) {
+    .festive-banner { padding: 12px 44px 12px 16px; font-size: 0.9rem; background: #0f3532; }
+    .festive-banner-links a { padding: 7px 13px; font-size: 0.85rem; }
+    .festive-banner-close { right: 0; }
+
+    .festive-page-noel { padding: 190px 20px 150px; }
+    .festive-garland { width: 440px; }
+    .festive-ornaments-left { width: 88px; }
+    .festive-ornaments-right { width: 102px; }
+    .festive-page-noel::after { height: 120px; background-size: 480px auto; }
+
+    .festive-page-nouvel-an { padding: 40px 12px; }
+    .festive-page-nouvel-an .festive-sheet { padding: 44px 18px; }
+    .festive-baubles { display: none; }
+
+    .festive-course { margin-top: 56px; }
+    .festive-prices { grid-template-columns: 1fr; }
+}

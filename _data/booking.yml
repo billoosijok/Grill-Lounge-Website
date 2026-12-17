@@ -13,3 +13,17 @@ slots:
     start: "18:00"
     end: "22:30"
     step_minutes: 30
+
+
+# Dates where one service only offers fixed seatings instead of its usual times.
+# "seating_minutes" is how long the table is held; the guest is shown the
+# resulting start-end window when picking a seating.
+special_dates:
+  "2026-12-24":
+    service: dinner
+    times: ["17:00", "19:00", "21:00"]
+    seating_minutes: 120
+  "2026-12-31":
+    service: dinner
+    times: ["17:00", "19:00", "21:00"]
+    seating_minutes: 120

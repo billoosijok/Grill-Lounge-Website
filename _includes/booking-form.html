@@ -390,6 +390,25 @@ script, so a page only has to include it. Used by the reservation page.
           </div>
         </div>
 
+        <!-- Festive menu served on the picked date; filled in by the script -->
+        {% for e in site.data.festive.events %}
+        <div class="booking-festive booking-festive-{{ e.id }}" data-booking-festive hidden>
+          <div class="booking-festive-head">
+            <p class="booking-festive-title">{{ e.text[page.lang].title }}</p>
+            <a href="/{{ page.lang }}/{{ e.id }}/" target="_blank" rel="noopener">{{ site.data.festive.labels[page.lang].see_menu }}</a>
+          </div>
+          <p class="booking-festive-text">{{ site.data.festive.labels[page.lang].booking_notice }}</p>
+          <ul>
+            {% for price in e.prices %}{% for d in price.dates %}
+            <li data-date="{{ d[0] }}" hidden>
+              <span>{{ d[1][page.lang] }}</span>
+              <strong>{{ price.amount }} {{ site.data.festive.labels[page.lang].per_person }}</strong>
+            </li>
+            {% endfor %}{% endfor %}
+          </ul>
+        </div>
+        {% endfor %}
+
         <!-- Time slots, grouped by service -->
         <div>
           <span
@@ -406,6 +425,7 @@ script, so a page only has to include it. Used by the reservation page.
           <!-- Groups and buttons are rendered from _data/booking.yml, named
                with the services the API reports. -->
           <div id="booking-slots"></div>
+          <p id="booking-seating-notice" class="booking-seating-notice" aria-live="polite"></p>
         </div>
 
         <div
@@ -551,10 +571,19 @@ script, so a page only has to include it. Used by the reservation page.
             ].join("-");
         }
 
-        // Set default date to today
+        // ?date=YYYY-MM-DD preselects the booking date (used by the festive menu
+        // pages). Malformed, impossible or past dates are ignored.
+        function dateFromUrl() {
+            var value = new URLSearchParams(window.location.search).get("date") || "";
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value < todayValue()) return "";
+            var parsed = new Date(value + "T00:00:00Z");
+            return !isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value ? value : "";
+        }
+
+        // Default to the date in the URL, else today
         var dateInput = document.getElementById("booking-date");
         if (dateInput && !dateInput.value) {
-            dateInput.value = todayValue();
+            dateInput.value = dateFromUrl() || todayValue();
         }
 
         function showAlert(msg, isError) {
@@ -574,11 +603,16 @@ script, so a page only has to include it. Used by the reservation page.
         // own service IDs, so the slots are labelled from the live config.
         var slotsEl = document.getElementById("booking-slots");
         var SLOT_GROUPS = {{ site.data.booking.slots | jsonify }};
+        // Dates where one service only offers fixed seatings.
+        var SPECIAL_DATES = {{ site.data.booking.special_dates | jsonify }} || {};
+        var seatingNoticeEl = document.getElementById("booking-seating-notice");
+        var SEATING_NOTICE = {{ t.booking_form[page.lang].seating_window | jsonify }};
 
         // Set by clicking a slot; both are sent with the booking.
         var selectedTime = "";
         var selectedServiceId = "";
         var selectedServiceLabel = "";
+        var selectedEnd = ""; // only on fixed-seating dates
 
         var LUNCH_PATTERN = /d[\u00e9e]jeuner|lunch|almuerzo|midi/i;
         var DINNER_PATTERN = /d[\u00eei]ner|dinner|cena|soir/i;
@@ -642,7 +676,20 @@ script, so a page only has to include it. Used by the reservation page.
                    ("0" + (minutes % 60)).slice(-2);
         }
 
+        function specialFor(serviceKey) {
+            var special = SPECIAL_DATES[dateInput.value];
+            return special && special.service === serviceKey ? special : null;
+        }
+
+        // "19:00" + 120 -> "21:00"; past midnight wraps around.
+        function seatingEnd(time, minutes) {
+            return toClock((toMinutes(time) + minutes) % 1440);
+        }
+
         function slotTimes(group) {
+            var special = specialFor(group.service);
+            if (special) return special.times;
+
             var times = [];
             var step = group.step_minutes > 0 ? group.step_minutes : 30;
             for (var m = toMinutes(group.start); m <= toMinutes(group.end); m += step) {
@@ -658,7 +705,16 @@ script, so a page only has to include it. Used by the reservation page.
             selectedTime = button.getAttribute("data-time");
             selectedServiceId = button.getAttribute("data-service-id") || "";
             selectedServiceLabel = button.getAttribute("data-service-label") || "";
+            selectedEnd = button.getAttribute("data-end") || "";
+            seatingNoticeEl.textContent = selectedEnd
+                ? SEATING_NOTICE.replace("{start}", selectedTime).replace("{end}", selectedEnd)
+                : "";
             hideAlert();
+        }
+
+        function resetSelection() {
+            selectedTime = selectedServiceId = selectedServiceLabel = selectedEnd = "";
+            seatingNoticeEl.textContent = "";
         }
 
         // One block of times per configured service. `services` is what the API
@@ -667,7 +723,7 @@ script, so a page only has to include it. Used by the reservation page.
         // derive from the time instead.
         function renderSlots(services) {
             slotsEl.innerHTML = "";
-            selectedTime = selectedServiceId = selectedServiceLabel = "";
+            resetSelection();
 
             SLOT_GROUPS.forEach(function (group) {
                 var pattern = GROUP_PATTERNS[group.service];
@@ -688,6 +744,7 @@ script, so a page only has to include it. Used by the reservation page.
                 title.textContent = label;
                 wrapper.appendChild(title);
 
+                var special = specialFor(group.service);
                 var grid = document.createElement("div");
                 grid.className = "booking-slot-grid";
                 slotTimes(group).forEach(function (time) {
@@ -698,6 +755,9 @@ script, so a page only has to include it. Used by the reservation page.
                     button.setAttribute("data-time", time);
                     button.setAttribute("data-service-label", label);
                     if (service) button.setAttribute("data-service-id", service.id);
+                    if (special && special.seating_minutes) {
+                        button.setAttribute("data-end", seatingEnd(time, special.seating_minutes));
+                    }
                     button.addEventListener("click", function () { selectSlot(button); });
                     grid.appendChild(button);
                 });
@@ -706,14 +766,49 @@ script, so a page only has to include it. Used by the reservation page.
             });
         }
 
+        // Show the festive menu and its prices when the picked date has one.
+        function renderFestive() {
+            document.querySelectorAll("[data-booking-festive]").forEach(function (card) {
+                var any = false;
+                card.querySelectorAll("[data-date]").forEach(function (row) {
+                    row.hidden = row.getAttribute("data-date") !== dateInput.value;
+                    if (!row.hidden) any = true;
+                });
+                card.hidden = !any;
+            });
+        }
+
+        // undefined until the config request settles; see renderSlots.
+        var loadedServices;
+
+        // Times depend on the date, so redraw them, keeping the picked time when
+        // the new date offers it too.
+        function onDateChange() {
+            renderFestive();
+            if (loadedServices === undefined) return;
+            var time = selectedTime;
+            var label = selectedServiceLabel;
+            renderSlots(loadedServices);
+            if (!time) return;
+            slotsEl.querySelectorAll(".booking-slot").forEach(function (button) {
+                if (button.getAttribute("data-time") === time &&
+                    button.getAttribute("data-service-label") === label) selectSlot(button);
+            });
+        }
+
+        dateInput.addEventListener("change", onDateChange);
+        renderFestive();
+
         submitBtn.disabled = true;
         fetch(CONFIG_URL, { headers: { "x-api-key": API_KEY } })
             .then(function (res) { return res.ok ? res.json() : null; })
             .then(function (data) {
-                renderSlots(findServices(data, 0));
+                loadedServices = findServices(data, 0);
+                renderSlots(loadedServices);
             })
             .catch(function (err) {
                 console.error("Failed to load booking services:", err);
+                loadedServices = null;
                 renderSlots(null);
             })
             .finally(function () {
@@ -789,7 +884,7 @@ script, so a page only has to include it. Used by the reservation page.
                 showConfirmation({
                     guestName: guestName,
                     bookingDate: bookingDate,
-                    bookingTime: bookingTime,
+                    bookingTime: selectedEnd ? bookingTime + " – " + selectedEnd : bookingTime,
                     serviceName: selectedServiceLabel,
                     guests: adultsCount + childrenCount
                 });
@@ -834,7 +929,7 @@ script, so a page only has to include it. Used by the reservation page.
         function clearSlotSelection() {
             var chosen = slotsEl.querySelector(".booking-slot.selected");
             if (chosen) chosen.classList.remove("selected");
-            selectedTime = selectedServiceId = selectedServiceLabel = "";
+            resetSelection();
         }
 
         function showConfirmation(booking) {
@@ -864,6 +959,7 @@ script, so a page only has to include it. Used by the reservation page.
                 form.reset();
                 if (dateInput) dateInput.value = todayValue();
                 clearSlotSelection();
+                onDateChange();
                 successPanel.style.display = "none";
                 form.style.display = "flex";
                 form.scrollIntoView({ behavior: "smooth", block: "center" });

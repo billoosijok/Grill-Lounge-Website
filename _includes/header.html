@@ -1,4 +1,5 @@
 {% assign t = site.data.translations %}
+{% include festive-banner.html %}
 <header class="site-header">
     <div class="header-left">
         <a href="/{{ page.lang }}/">
@@ -13,6 +14,10 @@
         <a href="/{{ page.lang }}/menu/" class="header-link {% if page.url contains '/menu/' %}active-nav{% endif %}">
             {{ t.header[page.lang].menu }}
         </a>
+        {% for e in site.data.festive.events %}
+        {% capture festive_path %}/{{ e.id }}/{% endcapture %}
+        <a href="/{{ page.lang }}{{ festive_path }}" data-festive="{{ e.id }}" class="header-link festive-nav-link {% if page.url contains festive_path %}active-nav{% endif %}">{{ e.text[page.lang].nav }}</a>
+        {% endfor %}
         {% comment %} Temporarily hidden - will return in a couple of weeks
         <a href="/{{ page.lang }}/menu-moment/" class="header-link menu-moment-highlight {% if page.url contains '/menu-moment/' %}active-nav{% endif %}">
             {{ t.header[page.lang].menu_moment }}

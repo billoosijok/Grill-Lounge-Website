@@ -27,6 +27,15 @@
     {% endif %}
     {% endif %}
 
+    {% if page.image %}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="{{ page.title }}" />
+    <meta property="og:description" content="{{ page.description }}" />
+    <meta property="og:url" content="https://grilllounge.fr{{ page.url }}" />
+    <meta property="og:image" content="https://grilllounge.fr{{ page.image }}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {% endif %}
+
     <link rel="apple-touch-icon" href="/icon.png" />
 
     <!-- Google Consent Mode v2 Default State -->
@@ -80,6 +89,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Goudy+Bookletter+1911&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/main.css" />
+    <link rel="stylesheet" href="/assets/css/festive.css" />
+    {% include festive-head.html %}
   </head>
   <body>
     <div id="root">

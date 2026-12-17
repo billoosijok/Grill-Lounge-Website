@@ -1,0 +1,221 @@
+# Christmas and New Year menus, from the printed flyers.
+#
+# Each event drives its menu page (/<lang>/<id>/), the header links, the top
+# banner and the notice on the booking form. Everything that advertises an event
+# disappears by itself once "expires" has passed; the page itself stays online.
+# The fixed seatings of the 24th and 31st live in _data/booking.yml.
+
+labels:
+  fr:
+    starters: "Entrées au choix"
+    mains: "Plats au choix"
+    desserts: "Desserts au choix"
+    prices: "Tarifs"
+    per_person: "/ pers."
+    reserve: "Réservez votre table"
+    or_call: "ou appelez-nous au"
+    see_menu: "Voir le menu"
+    banner_all: "Fêtez Noël et le Nouvel An au Grill Lounge : découvrez nos menus de fête."
+    banner_close: "Fermer le bandeau"
+    booking_notice: "Un menu de fête est proposé à cette date."
+  en:
+    starters: "Choice of starter"
+    mains: "Choice of main"
+    desserts: "Choice of dessert"
+    prices: "Prices"
+    per_person: "/ person"
+    reserve: "Reserve your table"
+    or_call: "or call us on"
+    see_menu: "See the menu"
+    banner_all: "Celebrate Christmas and New Year at Grill Lounge: discover our festive menus."
+    banner_close: "Close the banner"
+    booking_notice: "A special festive menu is served on this date."
+  es:
+    starters: "Entrantes a elegir"
+    mains: "Platos a elegir"
+    desserts: "Postres a elegir"
+    prices: "Precios"
+    per_person: "/ pers."
+    reserve: "Reserve su mesa"
+    or_call: "o llámenos al"
+    see_menu: "Ver el menú"
+    banner_all: "Celebre la Navidad y el Año Nuevo en Grill Lounge: descubra nuestros menús festivos."
+    banner_close: "Cerrar el aviso"
+    booking_notice: "En esta fecha se ofrece un menú festivo especial."
+
+events:
+  - id: noel
+    expires: "2026-12-26T00:00:00+01:00" # when 25 December ends in France
+    text:
+      fr:
+        nav: "Noël"
+        title: "Menu de Noël"
+        kicker: "24 & 25 décembre 2026"
+        subtitle: "Des saveurs raffinées et des instants précieux à savourer ensemble."
+        closing: "Réunissez ceux qui vous sont chers, nous nous occupons du reste."
+        banner: "Noël au Grill Lounge : découvrez notre menu de fête, les 24 et 25 décembre."
+      en:
+        nav: "Christmas"
+        title: "Christmas Menu"
+        kicker: "December 24 & 25, 2026"
+        subtitle: "Refined flavours and precious moments to savour together."
+        closing: "Bring your loved ones together, we'll take care of the rest."
+        banner: "Christmas at Grill Lounge: discover our festive menu, December 24 and 25."
+      es:
+        nav: "Navidad"
+        title: "Menú de Navidad"
+        kicker: "24 y 25 de diciembre de 2026"
+        subtitle: "Sabores refinados y momentos especiales para disfrutar juntos."
+        closing: "Reúna a sus seres queridos, nosotros nos ocupamos del resto."
+        banner: "Navidad en Grill Lounge: descubra nuestro menú festivo, el 24 y 25 de diciembre."
+    prices:
+      - amount: "55 €"
+        title:
+          fr: "Réveillon de Noël"
+          en: "Christmas Eve dinner"
+          es: "Cena de Nochebuena"
+        detail:
+          fr: "Le 24 décembre au soir"
+          en: "The evening of December 24"
+          es: "La noche del 24 de diciembre"
+        # What the price covers on each booking date (shown on the booking form).
+        dates:
+          "2026-12-24": { fr: "Réveillon (dîner)", en: "Christmas Eve dinner", es: "Cena de Nochebuena" }
+      - amount: "45 €"
+        title:
+          fr: "Menu des fêtes"
+          en: "Holiday menu"
+          es: "Menú de fiestas"
+        detail:
+          fr: "Le 24 midi, le 25 midi et soir"
+          en: "Lunch on the 24th, lunch and dinner on the 25th"
+          es: "Almuerzo del 24, almuerzo y cena del 25"
+        dates:
+          "2026-12-24": { fr: "Déjeuner", en: "Lunch", es: "Almuerzo" }
+          "2026-12-25": { fr: "Déjeuner et dîner", en: "Lunch and dinner", es: "Almuerzo y cena" }
+    menu:
+      starters:
+        - fr: { name: "Vol-au-vent royal aux fruits de mer", desc: "Saint-Jacques, crevettes et crème safranée." }
+          en: { name: "Royal seafood vol-au-vent", desc: "Scallops, prawns and saffron cream." }
+          es: { name: "Vol-au-vent real de marisco", desc: "Vieiras, gambas y crema de azafrán." }
+        - fr: { name: "Kefta roulée à l'aubergine", desc: "Bœuf aux épices orientales, aubergine grillée, sauce tomate maison et mozzarella fondante." }
+          en: { name: "Aubergine-rolled kefta", desc: "Beef with oriental spices, grilled aubergine, homemade tomato sauce and melted mozzarella." }
+          es: { name: "Kefta enrollada en berenjena", desc: "Ternera con especias orientales, berenjena a la parrilla, salsa de tomate casera y mozzarella fundida." }
+        - fr: { name: "Houmous libanais au bœuf épicé", desc: "Houmous onctueux, bœuf poêlé, pignons torréfiés et huile d'olive." }
+          en: { name: "Lebanese hummus with spiced beef", desc: "Creamy hummus, pan-fried beef, toasted pine nuts and olive oil." }
+          es: { name: "Hummus libanés con ternera especiada", desc: "Hummus cremoso, ternera salteada, piñones tostados y aceite de oliva." }
+        - fr: { name: "Chèvre croustillant", desc: "Panure panko, purée de betterave et filet de miel." }
+          en: { name: "Crispy goat's cheese", desc: "Panko crust, beetroot purée and a drizzle of honey." }
+          es: { name: "Queso de cabra crujiente", desc: "Rebozado de panko, puré de remolacha y un hilo de miel." }
+      mains:
+        - fr: { name: "Filet de bœuf grillé", desc: "Sauce crémeuse au poivre vert, purée maison et légumes gourmands." }
+          en: { name: "Grilled beef fillet", desc: "Creamy green peppercorn sauce, homemade mash and vegetables." }
+          es: { name: "Solomillo de ternera a la parrilla", desc: "Salsa cremosa de pimienta verde, puré casero y verduras." }
+        - fr: { name: "Rôti de dinde farci", desc: "Jus de viande maison, pommes de terre sautées et légumes de saison." }
+          en: { name: "Stuffed roast turkey", desc: "Homemade gravy, sautéed potatoes and seasonal vegetables." }
+          es: { name: "Asado de pavo relleno", desc: "Jugo de carne casero, patatas salteadas y verduras de temporada." }
+        - fr: { name: "Risotto aux champignons & à la truffe", desc: "Crème de parmesan et copeaux de truffe." }
+          en: { name: "Mushroom & truffle risotto", desc: "Parmesan cream and truffle shavings." }
+          es: { name: "Risotto de champiñones y trufa", desc: "Crema de parmesano y láminas de trufa." }
+      desserts:
+        - fr: { name: "Bûche de Noël aux fruits rouges" }
+          en: { name: "Yule log with red berries" }
+          es: { name: "Tronco de Navidad con frutos rojos" }
+        - fr: { name: "Trio de profiteroles", desc: "Coulis de chocolat chaud." }
+          en: { name: "Trio of profiteroles", desc: "Warm chocolate sauce." }
+          es: { name: "Trío de profiteroles", desc: "Salsa de chocolate caliente." }
+        - fr: { name: "Tiramisu maison à la pistache", desc: "Mascarpone à la pistache et éclats de pistaches torréfiées." }
+          en: { name: "Homemade pistachio tiramisu", desc: "Pistachio mascarpone and crushed roasted pistachios." }
+          es: { name: "Tiramisú casero de pistacho", desc: "Mascarpone de pistacho y trocitos de pistacho tostado." }
+
+  - id: nouvel-an
+    expires: "2027-01-02T00:00:00+01:00" # when 1 January ends in France
+    text:
+      fr:
+        nav: "Nouvel An"
+        title: "Menu du Nouvel An"
+        kicker: "31 décembre 2026 & 1er janvier 2027"
+        tagline: "Un réveillon d'exception"
+        subtitle: "Des saveurs raffinées, des instants précieux et une dernière soirée de l'année à savourer ensemble."
+        closing: "Terminons l'année en beauté et célébrons ensemble les premières heures de 2027."
+        banner: "Un réveillon d'exception au Grill Lounge : découvrez notre menu du Nouvel An."
+      en:
+        nav: "New Year"
+        title: "New Year's Menu"
+        kicker: "December 31, 2026 & January 1, 2027"
+        tagline: "An exceptional New Year's Eve"
+        subtitle: "Refined flavours, precious moments and one last evening of the year to savour together."
+        closing: "Let's end the year in style and celebrate the first hours of 2027 together."
+        banner: "An exceptional New Year's Eve at Grill Lounge: discover our New Year's menu."
+      es:
+        nav: "Año Nuevo"
+        title: "Menú de Año Nuevo"
+        kicker: "31 de diciembre de 2026 y 1 de enero de 2027"
+        tagline: "Una Nochevieja excepcional"
+        subtitle: "Sabores refinados, momentos especiales y una última noche del año para disfrutar juntos."
+        closing: "Terminemos el año a lo grande y celebremos juntos las primeras horas de 2027."
+        banner: "Una Nochevieja excepcional en Grill Lounge: descubra nuestro menú de Año Nuevo."
+    prices:
+      - amount: "65 €"
+        title:
+          fr: "Réveillon du Nouvel An"
+          en: "New Year's Eve dinner"
+          es: "Cena de Nochevieja"
+        detail:
+          fr: "Le 31 décembre au soir"
+          en: "The evening of December 31"
+          es: "La noche del 31 de diciembre"
+        dates:
+          "2026-12-31": { fr: "Réveillon (dîner)", en: "New Year's Eve dinner", es: "Cena de Nochevieja" }
+      - amount: "55 €"
+        title:
+          fr: "Menu des fêtes"
+          en: "Holiday menu"
+          es: "Menú de fiestas"
+        detail:
+          fr: "Le 31 midi, le 1er janvier midi et soir"
+          en: "Lunch on the 31st, lunch and dinner on January 1"
+          es: "Almuerzo del 31, almuerzo y cena del 1 de enero"
+        dates:
+          "2026-12-31": { fr: "Déjeuner", en: "Lunch", es: "Almuerzo" }
+          "2027-01-01": { fr: "Déjeuner et dîner", en: "Lunch and dinner", es: "Almuerzo y cena" }
+    menu:
+      starters:
+        - fr: { name: "Noix de Saint-Jacques poêlées", desc: "Toast croustillant et délicate sauce crémeuse." }
+          en: { name: "Pan-seared scallops", desc: "Crispy toast and a delicate creamy sauce." }
+          es: { name: "Vieiras a la plancha", desc: "Tostada crujiente y delicada salsa cremosa." }
+        - fr: { name: "Houmous libanais au bœuf épicé", desc: "Houmous onctueux, bœuf poêlé, pignons torréfiés et huile d'olive." }
+          en: { name: "Lebanese hummus with spiced beef", desc: "Creamy hummus, pan-fried beef, toasted pine nuts and olive oil." }
+          es: { name: "Hummus libanés con ternera especiada", desc: "Hummus cremoso, ternera salteada, piñones tostados y aceite de oliva." }
+        - fr: { name: "Ballotine de chapon à la truffe", desc: "Farce aux champignons, sauce truffée, copeaux de truffe et purée de pommes de terre." }
+          en: { name: "Truffled capon ballotine", desc: "Mushroom stuffing, truffle sauce, truffle shavings and mashed potatoes." }
+          es: { name: "Ballotine de capón trufado", desc: "Relleno de champiñones, salsa trufada, láminas de trufa y puré de patatas." }
+        - fr: { name: "Vol-au-vent aux champignons", desc: "Crème de champignons, parmesan et éclats de noisettes." }
+          en: { name: "Mushroom vol-au-vent", desc: "Mushroom cream, parmesan and crushed hazelnuts." }
+          es: { name: "Vol-au-vent de champiñones", desc: "Crema de champiñones, parmesano y trocitos de avellana." }
+      mains:
+        - fr: { name: "Entrecôte de bœuf grillée", desc: "Sauce crémeuse au poivre vert, purée maison et légumes de saison." }
+          en: { name: "Grilled rib-eye steak", desc: "Creamy green peppercorn sauce, homemade mash and seasonal vegetables." }
+          es: { name: "Entrecot de ternera a la parrilla", desc: "Salsa cremosa de pimienta verde, puré casero y verduras de temporada." }
+        - fr: { name: "Souris d'agneau", desc: "Purée onctueuse et sauce signature Grill Lounge." }
+          en: { name: "Lamb shank", desc: "Creamy mash and Grill Lounge signature sauce." }
+          es: { name: "Jarrete de cordero", desc: "Puré cremoso y salsa especial Grill Lounge." }
+        - fr: { name: "Grillades signature Grill Lounge", desc: "Adana de poulet et d'agneau, brochette mixte agneau-poulet et légumes." }
+          en: { name: "Grill Lounge signature grill", desc: "Chicken and lamb Adana, mixed lamb and chicken skewer, and vegetables." }
+          es: { name: "Parrillada especial Grill Lounge", desc: "Adana de pollo y cordero, brocheta mixta de cordero y pollo, y verduras." }
+        - fr: { name: "Pavé de saumon grillé", desc: "Pommes de terre sautées, moules et crème aux salicornes." }
+          en: { name: "Grilled salmon fillet", desc: "Sautéed potatoes, mussels and samphire cream." }
+          es: { name: "Lomo de salmón a la parrilla", desc: "Patatas salteadas, mejillones y crema de salicornia." }
+        - fr: { name: "Risotto aux champignons & à la truffe", desc: "Crème de parmesan et copeaux de truffe." }
+          en: { name: "Mushroom & truffle risotto", desc: "Parmesan cream and truffle shavings." }
+          es: { name: "Risotto de champiñones y trufa", desc: "Crema de parmesano y láminas de trufa." }
+      desserts:
+        - fr: { name: "Fondant au chocolat", desc: "Cœur coulant et glace vanille." }
+          en: { name: "Chocolate fondant", desc: "Molten centre and vanilla ice cream." }
+          es: { name: "Fondant de chocolate", desc: "Corazón fundente y helado de vainilla." }
+        - fr: { name: "Trio de profiteroles", desc: "Glace vanille et coulis de chocolat chaud." }
+          en: { name: "Trio of profiteroles", desc: "Vanilla ice cream and warm chocolate sauce." }
+          es: { name: "Trío de profiteroles", desc: "Helado de vainilla y salsa de chocolate caliente." }
+        - fr: { name: "Tiramisu maison à la pistache", desc: "Mascarpone à la pistache et éclats de pistaches torréfiées." }
+          en: { name: "Homemade pistachio tiramisu", desc: "Pistachio mascarpone and crushed roasted pistachios." }
+          es: { name: "Tiramisú casero de pistacho", desc: "Mascarpone de pistacho y trocitos de pistacho tostado." }

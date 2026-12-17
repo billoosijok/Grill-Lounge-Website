@@ -13,6 +13,8 @@
     
     
 
+    
+
     <link rel="apple-touch-icon" href="/icon.png" />
 
     <!-- Google Consent Mode v2 Default State -->
@@ -66,6 +68,28 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Goudy+Bookletter+1911&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/main.css" />
+    <link rel="stylesheet" href="/assets/css/festive.css" />
+    
+<script>
+  (function () {
+    var events = [{ id: "noel", expires: "2026-12-26T00:00:00+01:00" }, { id: "nouvel-an", expires: "2027-01-02T00:00:00+01:00" }];
+    var active = events.filter(function (e) { return Date.now() < Date.parse(e.expires); })
+                       .map(function (e) { return e.id; });
+    var root = document.documentElement;
+    active.forEach(function (id) { root.classList.add("festive-" + id); });
+
+    // One dismissal per set of events, so the banner returns for the next one.
+    window.festiveBannerKey = "festive-banner-dismissed:" + active.join("+");
+    var dismissed = false;
+    try { dismissed = sessionStorage.getItem(window.festiveBannerKey) === "true"; } catch (e) {}
+    if (active.length && !dismissed) root.classList.add("festive-banner-on");
+    if (active.length > 1) root.classList.add("festive-many");
+  })();
+</script>
+<style>
+  html:not(.festive-noel) [data-festive="noel"], html:not(.festive-nouvel-an) [data-festive="nouvel-an"] { display: none !important; }
+</style>
+
   </head>
   <body>
     <div id="root">

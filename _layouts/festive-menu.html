@@ -1,0 +1,84 @@
+---
+layout: default
+---
+{% assign f = site.data.festive %}
+{% assign fl = f.labels[page.lang] %}
+{% assign event = f.events | where: "id", page.event | first %}
+{% assign text = event.text[page.lang] %}
+{% assign courses = "starters,mains,desserts" | split: "," %}
+
+<div class="home-layout-container animate__animated animate__fadeIn">
+    {% include header.html %}
+
+    <main class="festive-page festive-page-{{ event.id }}">
+        <div class="festive-decor" aria-hidden="true">
+            {% if event.id == "noel" %}
+            <img class="festive-ornaments-left" src="/assets/img/fetes/noel-ornaments-left.webp" width="296" height="615" alt="" />
+            <img class="festive-ornaments-right" src="/assets/img/fetes/noel-ornaments-right.webp" width="357" height="615" alt="" />
+            <img class="festive-garland" src="/assets/img/fetes/noel-garland-top.webp" width="1390" height="546" alt="" />
+            {% else %}
+            <img class="festive-baubles" src="/assets/img/fetes/nouvel-an-baubles.webp" width="330" height="1467" alt="" />
+            {% endif %}
+        </div>
+
+        <div class="festive-sheet">
+            <header class="festive-intro">
+                <p class="festive-kicker">{{ text.kicker }}</p>
+                <h1 class="festive-title">{{ text.title }}</h1>
+                {% if text.tagline %}<p class="festive-tagline">{{ text.tagline }}</p>{% endif %}
+                <p class="festive-subtitle">{{ text.subtitle }}</p>
+                <a class="festive-button" data-festive-reserve href="/{{ page.lang }}/reservation/">{{ fl.reserve }}</a>
+            </header>
+
+            {% for course in courses %}
+            <section class="festive-course">
+                <h2 class="festive-course-title">{{ fl[course] }}</h2>
+                <ul class="festive-dishes">
+                    {% for dish in event.menu[course] %}
+                    {% assign d = dish[page.lang] %}
+                    <li>
+                        <h3 class="festive-dish-name">{{ d.name }}</h3>
+                        {% if d.desc %}<p class="festive-dish-desc">{{ d.desc }}</p>{% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </section>
+            {% endfor %}
+
+            <section class="festive-course">
+                <h2 class="festive-course-title">{{ fl.prices }}</h2>
+                <div class="festive-prices">
+                    {% for price in event.prices %}
+                    <div class="festive-price">
+                        <p class="festive-price-amount">{{ price.amount }} <span>{{ fl.per_person }}</span></p>
+                        <p class="festive-price-title">{{ price.title[page.lang] }}</p>
+                        <p class="festive-price-detail">{{ price.detail[page.lang] }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <div class="festive-closing">
+                <p>{{ text.closing }}</p>
+                <a class="festive-button" data-festive-reserve href="/{{ page.lang }}/reservation/">{{ fl.reserve }}</a>
+                <p class="festive-phone">{{ fl.or_call }} <a href="tel:0468652742">04 68 65 27 42</a></p>
+            </div>
+        </div>
+    </main>
+
+    {% include footer.html %}
+</div>
+
+<script>
+  // "Reserve" opens the form on the event's next date that hasn't passed yet.
+  (function () {
+    var dates = [{% for price in event.prices %}{% for d in price.dates %}{{ d[0] | jsonify }},{% endfor %}{% endfor %}].sort();
+    var now = new Date();
+    var today = [now.getFullYear(), ("0" + (now.getMonth() + 1)).slice(-2), ("0" + now.getDate()).slice(-2)].join("-");
+    var next = dates.filter(function (d) { return d >= today; })[0];
+    if (!next) return;
+    document.querySelectorAll("[data-festive-reserve]").forEach(function (link) {
+      link.href += "?date=" + next;
+    });
+  })();
+</script>

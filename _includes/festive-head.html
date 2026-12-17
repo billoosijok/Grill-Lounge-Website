@@ -1,0 +1,23 @@
+{% comment %}
+Marks <html> with "festive-<id>" for every event that hasn't ended yet, before
+anything is painted. Elements carrying data-festive="<id>" are hidden otherwise.
+{% endcomment %}
+<script>
+  (function () {
+    var events = [{% for e in site.data.festive.events %}{ id: {{ e.id | jsonify }}, expires: {{ e.expires | jsonify }} }{% unless forloop.last %}, {% endunless %}{% endfor %}];
+    var active = events.filter(function (e) { return Date.now() < Date.parse(e.expires); })
+                       .map(function (e) { return e.id; });
+    var root = document.documentElement;
+    active.forEach(function (id) { root.classList.add("festive-" + id); });
+
+    // One dismissal per set of events, so the banner returns for the next one.
+    window.festiveBannerKey = "festive-banner-dismissed:" + active.join("+");
+    var dismissed = false;
+    try { dismissed = sessionStorage.getItem(window.festiveBannerKey) === "true"; } catch (e) {}
+    if (active.length && !dismissed) root.classList.add("festive-banner-on");
+    if (active.length > 1) root.classList.add("festive-many");
+  })();
+</script>
+<style>
+  {% for e in site.data.festive.events %}html:not(.festive-{{ e.id }}) [data-festive="{{ e.id }}"]{% unless forloop.last %}, {% endunless %}{% endfor %} { display: none !important; }
+</style>

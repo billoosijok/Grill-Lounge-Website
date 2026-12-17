@@ -1,0 +1,22 @@
+{% assign f = site.data.festive %}
+{% assign fl = f.labels[page.lang] %}
+<div class="festive-banner" id="festive-banner">
+    <p class="festive-banner-text festive-banner-text-all">{{ fl.banner_all }}</p>
+    {% for e in f.events %}
+    <p class="festive-banner-text festive-banner-text-one" data-festive="{{ e.id }}">{{ e.text[page.lang].banner }}</p>
+    {% endfor %}
+    <div class="festive-banner-links">
+        {% for e in f.events %}
+        <a href="/{{ page.lang }}/{{ e.id }}/" data-festive="{{ e.id }}">{{ e.text[page.lang].title }}</a>
+        {% endfor %}
+    </div>
+    <button type="button" class="festive-banner-close" id="festive-banner-close" aria-label="{{ fl.banner_close }}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+</div>
+<script>
+  document.getElementById("festive-banner-close").addEventListener("click", function () {
+    document.documentElement.classList.remove("festive-banner-on");
+    try { sessionStorage.setItem(window.festiveBannerKey, "true"); } catch (e) {}
+  });
+</script>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Redirecting...</title>
+    <meta name="robots" content="noindex, follow">
+    <link rel="canonical" href="https://grilllounge.fr/fr/noel/">
+    <meta http-equiv="refresh" content="0; url=/fr/noel/">
+  </head>
+  <body>
+    <p>Redirecting to <a href="/fr/noel/">/fr/noel/</a>...</p>
+    <script>
+      (function () {
+        var supported = ["fr", "en", "es"];
+        var lang = null;
+        try { lang = localStorage.getItem("preferred-lang"); } catch (e) {}
+        if (supported.indexOf(lang) === -1) {
+          var browserLang = navigator.language || navigator.userLanguage || "fr";
+          lang = "fr";
+          for (var i = 0; i < supported.length; i++) {
+            if (browserLang.indexOf(supported[i]) === 0) { lang = supported[i]; break; }
+          }
+        }
+        window.location.replace("/" + lang + "/noel/" + window.location.search + window.location.hash);
+      })();
+    </script>
+  </body>
+</html>
