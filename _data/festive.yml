@@ -17,7 +17,7 @@ labels:
     see_menu: "Voir le menu"
     banner_all: "Fêtez Noël et le Nouvel An au Grill Lounge : découvrez nos menus de fête."
     banner_close: "Fermer le bandeau"
-    booking_notice: "Seul le menu de fête est servi à cette date : la carte habituelle n'est pas disponible."
+    booking_notice: "Un menu de fête est proposé à cette date. Notre carte habituelle ne sera pas proposée."
   en:
     starters: "Choice of starter"
     mains: "Choice of main"
@@ -29,7 +29,7 @@ labels:
     see_menu: "See the menu"
     banner_all: "Celebrate Christmas and New Year at Grill Lounge: discover our festive menus."
     banner_close: "Close the banner"
-    booking_notice: "Only the festive menu is served on this date: our regular menu is not available."
+    booking_notice: "A special festive menu is served on this date. Our regular menu will not be offered."
   es:
     starters: "Entrantes a elegir"
     mains: "Platos a elegir"
@@ -41,7 +41,7 @@ labels:
     see_menu: "Ver el menú"
     banner_all: "Celebre la Navidad y el Año Nuevo en Grill Lounge: descubra nuestros menús festivos."
     banner_close: "Cerrar el aviso"
-    booking_notice: "En esta fecha solo se sirve el menú festivo: la carta habitual no está disponible."
+    booking_notice: "En esta fecha se ofrece un menú festivo especial. Nuestra carta habitual no se ofrecerá."
 
 events:
   - id: noel
