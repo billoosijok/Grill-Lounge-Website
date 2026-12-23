@@ -76,6 +76,61 @@ script, so a page only has to include it. Used by the reservation page.
     font-weight: bold;
   }
 
+  .booking-phone-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .booking-phone-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 1em;
+    box-sizing: border-box;
+  }
+
+  .booking-dial {
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: var(--white);
+    color: var(--text-main);
+    /* Same face as the text inputs beside it, not the page's serif. */
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 1em;
+    font-variant-numeric: tabular-nums;
+    box-sizing: border-box;
+  }
+
+  .booking-dial:focus-within {
+    outline: 2px solid var(--accent-green);
+    outline-offset: 1px;
+  }
+
+  .booking-dial-chevron {
+    width: 10px;
+    height: 7px;
+    color: var(--text-muted);
+  }
+
+  .booking-dial select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    font-size: 1em;
+  }
+
   .booking-recap {
     margin: 0 0 25px 0;
     padding: 5px 20px;
@@ -305,21 +360,30 @@ script, so a page only has to include it. Used by the reservation page.
               {{ t.booking_form[page.lang].phone_label }}
               <span style="color: var(--accent-red)">*</span>
             </label>
-            <input
-              type="tel"
-              id="booking-phone"
-              name="phone"
-              required
-              placeholder="{{ t.booking_form[page.lang].phone_placeholder }}"
-              style="
-                width: 100%;
-                padding: 12px 15px;
-                border: 1px solid #ccc;
-                border-radius: 8px;
-                font-size: 1em;
-                box-sizing: border-box;
-              "
-            />
+            <div class="booking-phone-row">
+              <!-- The native select sits invisibly over the prefix, so the
+                   closed control stays compact while the list shows names. -->
+              <div class="booking-dial">
+                <span id="booking-dial-value" class="booking-dial-value" aria-hidden="true"></span>
+                <svg class="booking-dial-chevron" viewBox="0 0 12 8" aria-hidden="true">
+                  <path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <select
+                  id="booking-dial-code"
+                  name="dialCode"
+                  autocomplete="tel-country-code"
+                  aria-label="{{ t.booking_form[page.lang].phone_country_label }}"
+                ></select>
+              </div>
+              <input
+                type="tel"
+                id="booking-phone"
+                name="phone"
+                required
+                autocomplete="tel-national"
+                placeholder="{{ t.booking_form[page.lang].phone_placeholder }}"
+              />
+            </div>
           </div>
         </div>
 
@@ -598,6 +662,75 @@ script, so a page only has to include it. Used by the reservation page.
             alertEl.style.display = "none";
         }
 
+        // --- Phone country code ----------------------------------------------
+        var DIAL = {{ site.data.dial_codes | jsonify }};
+        var dialSelect = document.getElementById("booking-dial-code");
+        var dialValueEl = document.getElementById("booking-dial-value");
+        var DEFAULT_COUNTRY = DIAL["default"][{{ page.lang | jsonify }}] || "FR";
+
+        // Country names in the page language; the ISO code where the browser
+        // cannot supply them.
+        var countryNames = null;
+        try {
+            countryNames = new Intl.DisplayNames([{{ page.lang | jsonify }}], { type: "region" });
+        } catch (err) {}
+
+        function countryName(iso) {
+            try {
+                return (countryNames && countryNames.of(iso)) || iso;
+            } catch (err) {
+                return iso;
+            }
+        }
+
+        function dialOption(iso) {
+            var option = document.createElement("option");
+            option.value = iso;
+            option.textContent = countryName(iso) + " (" + DIAL.codes[iso] + ")";
+            return option;
+        }
+
+        function showDialCode() {
+            dialValueEl.textContent = DIAL.codes[dialSelect.value] || "";
+        }
+
+        // The language's own country first, then the usual ones, then the rest
+        // by name.
+        (function () {
+            var top = [DEFAULT_COUNTRY].concat(DIAL.frequent.filter(function (iso) {
+                return iso !== DEFAULT_COUNTRY && DIAL.codes[iso];
+            }));
+            var rest = Object.keys(DIAL.codes).filter(function (iso) {
+                return top.indexOf(iso) === -1;
+            }).sort(function (a, b) {
+                return countryName(a).localeCompare(countryName(b), {{ page.lang | jsonify }});
+            });
+
+            top.forEach(function (iso) { dialSelect.appendChild(dialOption(iso)); });
+            var divider = document.createElement("option");
+            divider.disabled = true;
+            divider.textContent = "\u2500\u2500\u2500\u2500\u2500\u2500";
+            dialSelect.appendChild(divider);
+            rest.forEach(function (iso) { dialSelect.appendChild(dialOption(iso)); });
+
+            dialSelect.value = DEFAULT_COUNTRY;
+            showDialCode();
+        })();
+
+        dialSelect.addEventListener("change", showDialCode);
+
+        // Prefix + national number without its trunk zero: "06 12 34 56 78"
+        // with +33 gives "+33612345678". A number typed in international form
+        // already ("+..." or "00...") is kept as it is.
+        function fullPhone(raw) {
+            var value = (raw || "").trim();
+            if (!value) return "";
+            var digits = value.replace(/\D/g, "");
+            if (value.charAt(0) === "+") return "+" + digits;
+            if (digits.indexOf("00") === 0) return "+" + digits.slice(2);
+            return DIAL.codes[dialSelect.value] + digits.replace(/^0+/, "");
+        }
+
         // --- Booking services -------------------------------------------------
         // The API rejects a booking unless serviceId is one of the restaurant's
         // own service IDs, so the slots are labelled from the live config.
@@ -820,7 +953,7 @@ script, so a page only has to include it. Used by the reservation page.
             hideAlert();
 
             var guestName = (document.getElementById("booking-guest-name").value || "").trim();
-            var phone = (document.getElementById("booking-phone").value || "").trim();
+            var phone = fullPhone(document.getElementById("booking-phone").value);
             var email = (document.getElementById("booking-email").value || "").trim();
             var bookingDate = document.getElementById("booking-date").value;
             var bookingTime = selectedTime;
@@ -957,6 +1090,8 @@ script, so a page only has to include it. Used by the reservation page.
         if (againBtn) {
             againBtn.addEventListener("click", function() {
                 form.reset();
+                dialSelect.value = DEFAULT_COUNTRY;
+                showDialCode();
                 if (dateInput) dateInput.value = todayValue();
                 clearSlotSelection();
                 onDateChange();

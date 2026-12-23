@@ -345,6 +345,61 @@
     font-weight: bold;
   }
 
+  .booking-phone-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .booking-phone-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 1em;
+    box-sizing: border-box;
+  }
+
+  .booking-dial {
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: var(--white);
+    color: var(--text-main);
+    /* Same face as the text inputs beside it, not the page's serif. */
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 1em;
+    font-variant-numeric: tabular-nums;
+    box-sizing: border-box;
+  }
+
+  .booking-dial:focus-within {
+    outline: 2px solid var(--accent-green);
+    outline-offset: 1px;
+  }
+
+  .booking-dial-chevron {
+    width: 10px;
+    height: 7px;
+    color: var(--text-muted);
+  }
+
+  .booking-dial select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    font-size: 1em;
+  }
+
   .booking-recap {
     margin: 0 0 25px 0;
     padding: 5px 20px;
@@ -574,21 +629,30 @@
               Phone number
               <span style="color: var(--accent-red)">*</span>
             </label>
-            <input
-              type="tel"
-              id="booking-phone"
-              name="phone"
-              required
-              placeholder="e.g. +33612345678"
-              style="
-                width: 100%;
-                padding: 12px 15px;
-                border: 1px solid #ccc;
-                border-radius: 8px;
-                font-size: 1em;
-                box-sizing: border-box;
-              "
-            />
+            <div class="booking-phone-row">
+              <!-- The native select sits invisibly over the prefix, so the
+                   closed control stays compact while the list shows names. -->
+              <div class="booking-dial">
+                <span id="booking-dial-value" class="booking-dial-value" aria-hidden="true"></span>
+                <svg class="booking-dial-chevron" viewBox="0 0 12 8" aria-hidden="true">
+                  <path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <select
+                  id="booking-dial-code"
+                  name="dialCode"
+                  autocomplete="tel-country-code"
+                  aria-label="Country code"
+                ></select>
+              </div>
+              <input
+                type="tel"
+                id="booking-phone"
+                name="phone"
+                required
+                autocomplete="tel-national"
+                placeholder="e.g. 7400 123456"
+              />
+            </div>
           </div>
         </div>
 
@@ -903,6 +967,75 @@
             alertEl.style.display = "none";
         }
 
+        // --- Phone country code ----------------------------------------------
+        var DIAL = {"default":{"fr":"FR","en":"GB","es":"ES"},"frequent":["FR","BE","CH","LU","ES","GB","DE","IT","NL","PT","US"],"codes":{"AD":"+376","AE":"+971","AL":"+355","AM":"+374","AO":"+244","AR":"+54","AT":"+43","AU":"+61","AZ":"+994","BA":"+387","BD":"+880","BE":"+32","BF":"+226","BG":"+359","BH":"+973","BJ":"+229","BO":"+591","BR":"+55","BY":"+375","CA":"+1","CD":"+243","CG":"+242","CH":"+41","CI":"+225","CL":"+56","CM":"+237","CN":"+86","CO":"+57","CR":"+506","CU":"+53","CY":"+357","CZ":"+420","DE":"+49","DK":"+45","DO":"+1","DZ":"+213","EC":"+593","EE":"+372","EG":"+20","ES":"+34","ET":"+251","FI":"+358","FR":"+33","GA":"+241","GB":"+44","GE":"+995","GF":"+594","GH":"+233","GN":"+224","GP":"+590","GR":"+30","GT":"+502","HK":"+852","HN":"+504","HR":"+385","HT":"+509","HU":"+36","ID":"+62","IE":"+353","IL":"+972","IN":"+91","IQ":"+964","IR":"+98","IS":"+354","IT":"+39","JO":"+962","JP":"+81","KE":"+254","KR":"+82","KW":"+965","KZ":"+7","LB":"+961","LI":"+423","LK":"+94","LT":"+370","LU":"+352","LV":"+371","MA":"+212","MC":"+377","MD":"+373","ME":"+382","MG":"+261","MK":"+389","ML":"+223","MQ":"+596","MR":"+222","MT":"+356","MU":"+230","MX":"+52","MY":"+60","NC":"+687","NE":"+227","NG":"+234","NI":"+505","NL":"+31","false":"+47","NZ":"+64","OM":"+968","PA":"+507","PE":"+51","PF":"+689","PH":"+63","PK":"+92","PL":"+48","PT":"+351","PY":"+595","QA":"+974","RE":"+262","RO":"+40","RS":"+381","RU":"+7","RW":"+250","SA":"+966","SE":"+46","SG":"+65","SI":"+386","SK":"+421","SN":"+221","SV":"+503","TD":"+235","TG":"+228","TH":"+66","TN":"+216","TR":"+90","TW":"+886","UA":"+380","US":"+1","UY":"+598","VE":"+58","VN":"+84","XK":"+383","ZA":"+27"}};
+        var dialSelect = document.getElementById("booking-dial-code");
+        var dialValueEl = document.getElementById("booking-dial-value");
+        var DEFAULT_COUNTRY = DIAL["default"]["en"] || "FR";
+
+        // Country names in the page language; the ISO code where the browser
+        // cannot supply them.
+        var countryNames = null;
+        try {
+            countryNames = new Intl.DisplayNames(["en"], { type: "region" });
+        } catch (err) {}
+
+        function countryName(iso) {
+            try {
+                return (countryNames && countryNames.of(iso)) || iso;
+            } catch (err) {
+                return iso;
+            }
+        }
+
+        function dialOption(iso) {
+            var option = document.createElement("option");
+            option.value = iso;
+            option.textContent = countryName(iso) + " (" + DIAL.codes[iso] + ")";
+            return option;
+        }
+
+        function showDialCode() {
+            dialValueEl.textContent = DIAL.codes[dialSelect.value] || "";
+        }
+
+        // The language's own country first, then the usual ones, then the rest
+        // by name.
+        (function () {
+            var top = [DEFAULT_COUNTRY].concat(DIAL.frequent.filter(function (iso) {
+                return iso !== DEFAULT_COUNTRY && DIAL.codes[iso];
+            }));
+            var rest = Object.keys(DIAL.codes).filter(function (iso) {
+                return top.indexOf(iso) === -1;
+            }).sort(function (a, b) {
+                return countryName(a).localeCompare(countryName(b), "en");
+            });
+
+            top.forEach(function (iso) { dialSelect.appendChild(dialOption(iso)); });
+            var divider = document.createElement("option");
+            divider.disabled = true;
+            divider.textContent = "\u2500\u2500\u2500\u2500\u2500\u2500";
+            dialSelect.appendChild(divider);
+            rest.forEach(function (iso) { dialSelect.appendChild(dialOption(iso)); });
+
+            dialSelect.value = DEFAULT_COUNTRY;
+            showDialCode();
+        })();
+
+        dialSelect.addEventListener("change", showDialCode);
+
+        // Prefix + national number without its trunk zero: "06 12 34 56 78"
+        // with +33 gives "+33612345678". A number typed in international form
+        // already ("+..." or "00...") is kept as it is.
+        function fullPhone(raw) {
+            var value = (raw || "").trim();
+            if (!value) return "";
+            var digits = value.replace(/\D/g, "");
+            if (value.charAt(0) === "+") return "+" + digits;
+            if (digits.indexOf("00") === 0) return "+" + digits.slice(2);
+            return DIAL.codes[dialSelect.value] + digits.replace(/^0+/, "");
+        }
+
         // --- Booking services -------------------------------------------------
         // The API rejects a booking unless serviceId is one of the restaurant's
         // own service IDs, so the slots are labelled from the live config.
@@ -1125,7 +1258,7 @@
             hideAlert();
 
             var guestName = (document.getElementById("booking-guest-name").value || "").trim();
-            var phone = (document.getElementById("booking-phone").value || "").trim();
+            var phone = fullPhone(document.getElementById("booking-phone").value);
             var email = (document.getElementById("booking-email").value || "").trim();
             var bookingDate = document.getElementById("booking-date").value;
             var bookingTime = selectedTime;
@@ -1262,6 +1395,8 @@
         if (againBtn) {
             againBtn.addEventListener("click", function() {
                 form.reset();
+                dialSelect.value = DEFAULT_COUNTRY;
+                showDialCode();
                 if (dateInput) dateInput.value = todayValue();
                 clearSlotSelection();
                 onDateChange();
